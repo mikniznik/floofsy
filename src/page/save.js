@@ -24,8 +24,9 @@ const IOS =
   /iP(hone|ad|od)/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-// open(left): the strip is open, with its left edge there, or closed (null) · failed(): no picture
-export function makeSave(button, { plush, calm, open, failed }) {
+// open(left): the strip is open, with its left edge there, or closed (null) · saved(): a picture was
+// given · failed(): no picture
+export function makeSave(button, { plush, calm, open, saved, failed }) {
   const pill = make(
       `<div id="kinds" class="strip"><div role="group" data-name="Kind of picture">${KINDS.map(
         (k) =>
@@ -60,6 +61,7 @@ export function makeSave(button, { plush, calm, open, failed }) {
   }
   // the sign at the end: the arrow drops away, a tick is drawn, the button takes a small breath
   function done() {
+    saved();
     clearTimeout(okTimer);
     button.classList.add('ok');
     label(button, 'PNG saved', true);

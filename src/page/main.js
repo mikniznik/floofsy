@@ -4,6 +4,7 @@ import { createPlush } from '../core/plush.js';
 import { OPENING } from '../core/state.js';
 import { BODIES } from '../parts/bodies/index.js';
 import { LAMPS } from '../parts/lamps.js';
+import { count } from './count.js';
 import { createDrawer } from './drawer/drawer.js';
 import { throwDice, throwMood } from './dice.js';
 import { makeGround } from './ground.js';
@@ -182,6 +183,7 @@ function foresee() {
 // there. Pressed again meanwhile it only shrinks back: the throw under way is not given up
 async function roll() {
   if (throwing) return plush.poke();
+  count('dice', true);
   const { state } = plush,
     thrown = next && next.shape !== state.shape ? next : throwDice(state.shape),
     { shape, material, length, color, eyes, eyeColor } = thrown,
@@ -264,6 +266,7 @@ const save = makeSave($('#save'), {
   plush,
   calm: plush.calm,
   open: (left) => ui.share(left),
+  saved: () => count('save'),
   failed: () => note('The picture did not save. Try once more.'),
 });
 $('#lampBtn').onclick = () => plush.alive && pick({ lamp: !plush.state.lamp });
@@ -303,6 +306,7 @@ if (!(await plush.start())) {
 $('#making p').textContent = '';
 $('#save').disabled = $('#lampBtn').disabled = false;
 body.classList.add('ready');
+count('open');
 await pause(700);
 ui.warm();
 foresee();
