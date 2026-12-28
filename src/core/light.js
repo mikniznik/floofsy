@@ -12,6 +12,7 @@ export const makeShared = () => ({
   // the pose: pitch, roll, yaw, stretch · breath, hop, sway, bulge
   uP0: U(v4(0, 0, 0, 1)),
   uP1: U(v4(0, 0, 0, 0)),
+  uWhirl: U(0), // the whole body turned on the spot, in radians
   uShiver: U(0),
   // the dent in the filling: resting point, depth · its way in
   uPoke: U(v4(0, 9, 0, 0)),

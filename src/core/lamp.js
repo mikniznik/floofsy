@@ -23,10 +23,6 @@ const ROOM = 0.25,
 const POWER = 4,
   WASH = 1.35,
   GLARE = 1.1;
-// where the head hangs: above the top of the body, out from its side, behind it
-const ABOVE = 0.03,
-  OUT = 0.14,
-  BACK = -0.27;
 const BULB = -0.16; // from the joint of the head
 
 const UP = V3(0, 1, 0),
@@ -53,10 +49,11 @@ export const lampUniforms = () => ({
 const haloVert = /* glsl */ `
   out vec2 v;
   uniform vec3 uLampP;
+  uniform float uSize;
   void main() {
     v = position.xy;
     vec4 c = viewMatrix*vec4(uLampP, 1.);
-    c.xyz += vec3(position.xy*.62, .06);
+    c.xyz += vec3(position.xy*.62, .06)*uSize;
     gl_Position = projectionMatrix*c;
   }
 `;
@@ -95,8 +92,9 @@ export class Lamp {
     this.nod = { x: 0, v: 0 };
     this.lightC = hexC(LAMPS.warm.light);
     this.duskC = hexC(LAMPS.warm.dusk);
-    this.want = null;
+    this.want = null; // where its joints are, on the stage (view.js), and on the way there
     this.now = null;
+    this.k = 1; // the size of the stage
     this.group = new THREE.Group();
     scene.add(this.group);
     this.paper = new THREE.Color(1, 1, 1);
@@ -147,7 +145,7 @@ export class Lamp {
         blending: THREE.CustomBlending,
         blendSrc: THREE.OneMinusDstColorFactor,
         blendDst: THREE.OneFactor,
-        uniforms: { ...shared, uGlow: this.glow, uHalo: { value: 0.5 } },
+        uniforms: { ...shared, uGlow: this.glow, uHalo: { value: 0.5 }, uSize: { value: 1 } },
         vertexShader: haloVert,
         fragmentShader: haloFrag,
       }),
@@ -172,47 +170,22 @@ export class Lamp {
     m.castScene.add(this.body.shades[0]);
     for (const q of [this.body, this.cord]) if (q) m.belowScene.add(q.shades[1]);
   }
-  // where it stands. b: x0 x1 y1 the body at rest, hang: more room above it, side ±1, turn: of the
-  // whole scene, narrow: 0 wide screen .. 1 phone. now: at once, without the glide
-  place(b, now) {
-    const s = b.side,
-      ext = s > 0 ? b.x1 : -b.x0,
-      n = b.narrow,
-      mx = (a, c) => a + (c - a) * n,
-      head = V3(
-        s * mx(Math.max(0.42, ext + OUT), Math.min(ext * 0.62, 0.36)),
-        Math.max(1.02, b.y1 + ABOVE + 0.06 * n + (b.hang || 0)),
-        BACK - 0.06 * n,
-      ),
-      foot = V3(s * mx(ext + 0.3, ext * 0.62), 0, mx(-0.6, -0.66)),
-      aim = V3(((b.x0 + b.x1) / 2) * 0.6 + s * 0.05, b.y1 * 0.52, 0.02);
+  // where it stands on the stage, always at the same side. narrow: 0 wide screen .. 1 phone. now: at
+  // once, without the glide
+  place(narrow, now) {
+    const at = (a, b) => V3(...a.map((v, i) => v + (b[i] - v) * narrow));
     this.want = {
-      head,
-      foot,
-      aim,
-      side: s,
-      bow: V3(s * mx(0.92, 0.34), 0, mx(-0.4, -0.94)).normalize(),
+      head: at([0.63, 1.13, -0.3], [0.31, 1.17, -0.36]),
+      foot: at([0.84, 0, -0.6], [0.34, 0, -0.68]),
+      aim: at([0.03, 0.5, 0.02], [0.03, 0.5, 0.02]),
+      bow: at([0.92, 0, -0.4], [0.34, 0, -0.94]).normalize(),
     };
-    for (const q of ['head', 'foot', 'aim', 'bow']) this.want[q].applyAxisAngle(UP, b.turn);
-    this.turn = b.turn;
     if (now || !this.now)
-      this.now = Object.fromEntries(
-        Object.entries(this.want).map(([k, v]) => [k, v.clone ? v.clone() : v]),
-      );
-    this.lay();
+      this.now = Object.fromEntries(Object.entries(this.want).map(([k, v]) => [k, v.clone()]));
+    if (!this.cord) this.lay();
   }
+  // a braided cord over the table and out of the picture
   lay() {
-    // a braided cord over the table and out of the picture
-    const s = this.want.side,
-      id = [s, this.turn].map((v) => v.toFixed(3)).join();
-    if (id === this.laid) return;
-    this.laid = id;
-    if (this.cord) {
-      this.cord.mesh.removeFromParent();
-      this.cord.shades.forEach((q) => q.removeFromParent());
-      this.cord.mesh.geometry.dispose();
-      [this.cord.mesh, ...this.cord.shades].forEach((q) => q.material.dispose());
-    }
     const c = new THREE.CatmullRomCurve3(
       [
         [0.1, 0.02, -0.1],
@@ -222,16 +195,16 @@ export class Lamp {
         [1.2, 0.009, -0.5],
         [3.4, 0.009, -0.8],
         [6, 0.009, -0.9],
-      ].map(([x, y, z]) => V3(s * x, y, z).applyAxisAngle(UP, this.turn)),
+      ].map((p) => V3(...p)),
     );
     this.cord = this.mkCord(tag(new THREE.TubeGeometry(c, 200, 0.0085, 8), 4));
     this.m?.belowScene.add(this.cord.shades[1]);
   }
   // the joints: A at the foot, K the knee, J at the head
-  solve(N) {
+  solve(N, k = 1) {
     const D0 = N.aim.clone().sub(N.head).normalize(),
-      J = N.head.clone().addScaledVector(D0, BULB * 0.4),
-      A = V3(N.foot.x, 0.085, N.foot.z),
+      J = N.head.clone().addScaledVector(D0, BULB * 0.4 * k),
+      A = V3(N.foot.x, 0.085 * k, N.foot.z),
       d = J.distanceTo(A),
       L = d * 0.565,
       up = J.clone().sub(A).normalize(),
@@ -241,36 +214,57 @@ export class Lamp {
         .addScaledVector(bow, Math.sqrt(L * L - (d * d) / 4));
     return { D0, J, A, L, K, up, axis: up.clone().cross(bow).normalize() };
   }
-  pose(dt) {
+  // from the stage into the scene. k: its size, x: its middle, turn: the side of the body that is its
+  // front
+  pose(dt, size, x, turn) {
+    if (!this.want) return;
     const W = this.want,
-      N = this.now,
       k = dt >= 1 ? 1 : 1 - Math.exp(-dt * 6),
-      P = this.p;
-    for (const q of ['head', 'foot', 'aim', 'bow']) N[q].lerp(W[q], k);
-    N.side = W.side;
-    this.cordAt[0].makeTranslation(N.foot.x, 0, N.foot.z);
+      P = this.p,
+      N = {};
+    this.k = size;
+    this.halo.material.uniforms.uSize.value = size;
+    for (const q in W) {
+      N[q] = this.now[q].lerp(W[q], k).clone();
+      if (q !== 'bow') {
+        N[q].multiplyScalar(size);
+        N[q].x += x;
+      }
+      N[q].applyAxisAngle(UP, turn);
+    }
+    this.cordAt[0]
+      .makeRotationY(turn)
+      .scale(V3(size, size, size))
+      .setPosition(N.foot.x, 0, N.foot.z);
     const h = this.nod;
     h.v += (-h.x * 260 - h.v * 15) * Math.min(dt, 0.03);
     h.x += h.v * Math.min(dt, 0.03);
-    const { D0, J, A, L, K, axis, up } = this.solve(N);
-    const put = (part, o, y, len = 1) => {
+    const { D0, J, A, L, K, axis, up } = this.solve(N, size);
+    const put = (part, o, y, len = size) => {
       const Y = y.clone().normalize(),
         Z = axis.clone().addScaledVector(Y, -axis.dot(Y)).normalize(),
         X = Y.clone().cross(Z);
-      part.at.makeBasis(X, Y.multiplyScalar(len), Z).setPosition(o);
+      part.at
+        .makeBasis(X.multiplyScalar(size), Y.multiplyScalar(len), Z.multiplyScalar(size))
+        .setPosition(o);
     };
-    P.foot.at.makeRotationY(N.side > 0 ? 0.3 : Math.PI - 1.3).setPosition(N.foot.x, 0, N.foot.z);
+    P.foot.at
+      .makeRotationY(turn + 0.3)
+      .scale(V3(size, size, size))
+      .setPosition(N.foot.x, 0, N.foot.z);
     put(P.low, A, K.clone().sub(A), L);
     put(P.knee, K, up);
     put(P.high, K, J.clone().sub(K), L);
     put(P.tail, K, J.clone().sub(K));
     const D = D0.applyAxisAngle(axis, h.x);
     put(P.head, J, D.clone().negate());
-    const B = J.clone().addScaledVector(D, -BULB);
+    const B = J.clone().addScaledVector(D, -BULB * this.k);
     this.u.uLampP.value.copy(B);
     this.u.uLampD.value.copy(D);
     this.joints = [A, K, J, B];
     const c = this.cam;
+    c.near = 0.16 * this.k;
+    c.updateProjectionMatrix();
     c.position.copy(B);
     c.up.set(0, 1, 0);
     if (Math.abs(D.y) > 0.98) c.up.set(0, 0, 1);
@@ -329,7 +323,7 @@ export class Lamp {
       lum = light(C);
     // deep colours give less light to the eye, so they get a little more
     C.lerp(tmpC.setRGB(1, 0.28, 0.05), 0.5 * (1 - h) * (h > 0 ? 1 : 0)).multiplyScalar(
-      (h * h * POWER * (1 + 0.25 * deep) * 0.62) / Math.max(0.3, lum) ** 0.62,
+      (h * h * POWER * this.k ** 1.4 * (1 + 0.25 * deep) * 0.62) / Math.max(0.3, lum) ** 0.62,
     );
     u.uLampOn.value = h > 0 ? 1 : 0;
     u.uRoom.value = room;
@@ -381,7 +375,6 @@ export class Lamp {
       .copy(paper)
       .multiplyScalar(0.8 * room)
       .add(tmpC.copy(u.uPool.value).multiplyScalar(0.08));
-    if (this.want) this.pose(dt);
   }
   // everything the light needs is made before it is first switched on
   async warm(r, scene, cam, m) {
@@ -416,7 +409,7 @@ export class Lamp {
   hit(ray, m) {
     if (!this.joints) return false;
     const [A, K, J, B] = this.joints,
-      q = (a, b, r) => ray.distanceSqToSegment(a, b) < (r + m) ** 2,
+      q = (a, b, r) => ray.distanceSqToSegment(a, b) < (r * this.k + m) ** 2,
       f = V3(A.x, 0.03, A.z);
     return (
       q(J, B.clone().lerp(J, -0.3), 0.13) ||

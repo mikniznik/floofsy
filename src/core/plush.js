@@ -82,7 +82,8 @@ export function createPlush(canvas, state = {}, on = {}) {
       motion,
       view,
       lamp,
-      ready: () => alive && !!creature.coat,
+      // before the first picture nothing has its place yet, not even the camera
+      ready: () => alive && !!creature.coat && !busy && frames > 0,
       onLamp: () => on.tapLamp(),
       onWall: () => on.tapWall(),
     }),
@@ -168,6 +169,7 @@ export function createPlush(canvas, state = {}, on = {}) {
   async function show(shape, part = {}) {
     const mine = ++turn;
     let felt = false;
+    if (started && alive && creature.coat) motion.whirl(true); // until the new body is here
     want = null;
     on.waiting(null);
     if (alive && !bytesOf(shape)) {
@@ -181,6 +183,7 @@ export function createPlush(canvas, state = {}, on = {}) {
         await fetchBody(shape);
       } catch (e) {
         if (mine !== turn) return false;
+        motion.whirl(false);
         want = null;
         if (!creature.coat) throw e;
         on.change();
@@ -229,6 +232,7 @@ export function createPlush(canvas, state = {}, on = {}) {
       return true;
     } finally {
       if (mine === turn) {
+        motion.whirl(false);
         busy = false;
         on.busy(false);
         if (late) resize();
@@ -250,6 +254,7 @@ export function createPlush(canvas, state = {}, on = {}) {
       // back to the one on the stage
       turn++;
       want = null;
+      motion.whirl(false);
       on.waiting(null);
       on.change();
     }
@@ -293,6 +298,7 @@ export function createPlush(canvas, state = {}, on = {}) {
     shared.uP0.value.set(...o.p0);
     shared.uP1.value.set(...o.p1, ...creature.glass.gel(dt, o, motion.calm));
     shared.uShiver.value = o.shiver;
+    shared.uWhirl.value = o.whirl;
     spread.step(dt, k);
     wall.lerp(wallTo, k);
     const len = (shared.uLen.value += (pile() - shared.uLen.value) * k);
@@ -495,7 +501,6 @@ export function createPlush(canvas, state = {}, on = {}) {
     rest: (ms) => (busyHand.until = performance.now() + ms),
     // the creature feels that something is coming
     poke: () => motion.calm && creature.coat && motion.poke(1),
-    wriggle: (side) => motion.calm && creature.coat && motion.wriggle(side),
     // a body that may be chosen next is made ready. fetches: also when its file is not here yet;
     // still(): is it still the one?
     async foresee(shape, material, { fetches, still }) {

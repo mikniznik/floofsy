@@ -25,7 +25,8 @@ class Spring {
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)),
   R = (a, b) => a + Math.random() * (b - a),
   S = Math.sin,
-  TAU = 6.28319;
+  TAU = 6.28319,
+  WHIRL = 14; // radians a second
 const BASE = {
   resting: {
     pitch: 0.01,
@@ -91,6 +92,8 @@ export class Motion {
     this.pet = 0; // being stroked, 0..1; petX: from which side
     this.calm = 1; // 0: the person asked for less motion
     this.burst = null;
+    this.angle = this.angleV = this.whirlT = 0; // the whirl, in radians
+    this.whirling = false;
   }
   body(body) {
     this.g = body;
@@ -116,11 +119,35 @@ export class Motion {
     this.s.stretch.v -= 0.45 * k;
     this.blinkT = Math.min(this.blinkT, 0.02);
   }
-  // on its way to being someone else: from side to side until the new body is here
-  wriggle(side) {
-    this.s.roll.v += side * 1.7;
-    this.s.yaw.v += side * 0.8;
-    this.s.stretch.v -= 0.16;
+  // on its way to being someone else: it winds up a little, then whirls on the spot. When it is let
+  // go it runs out: at least three quarters of a turn, a little too far, and back to its front
+  whirl(on) {
+    if (on === !!this.whirling || !this.calm) return;
+    this.whirling = on;
+    this.whirlT = 0;
+    if (on) {
+      this.s.stretch.v -= 0.5;
+      this.blinkT = Math.min(this.blinkT, 0.05);
+      return;
+    }
+    const turn = Math.max(1, Math.ceil(this.angle / TAU + 0.75));
+    this.angle -= turn * TAU;
+    this.s.stretch.v += 0.3;
+  }
+  turning(dt) {
+    this.whirlT += dt;
+    if (this.whirling) {
+      const wind = this.whirlT < 0.13 && this.angle < 0.05 && this.angle > -0.4,
+        to = wind ? -2.6 : WHIRL;
+      this.angleV += (to - this.angleV) * (1 - Math.exp(-dt * (wind ? 22 : 9)));
+      this.angle += this.angleV * dt;
+      return;
+    }
+    for (let i = 0; i < 4; i++) {
+      this.angleV += (-43 * this.angle - 9.2 * this.angleV) * (dt / 4);
+      this.angle += this.angleV * (dt / 4);
+    }
+    if (Math.abs(this.angle) + Math.abs(this.angleV) < 0.002) this.angle = this.angleV = 0;
   }
   // where to look: the finger first, then the mind of the mood
   gaze(dt) {
@@ -235,6 +262,12 @@ export class Motion {
       q.roll += 0.05 * k * (this.petX || 0);
     }
     this.blinking(dt);
+    // whirling pulls it up and makes it lean into the turn
+    this.turning(dt);
+    const fast = cl(Math.abs(this.angleV) / WHIRL, 0, 1);
+    q.stretch += 0.05 * fast;
+    q.roll += 0.05 * fast;
+    q.yaw *= 1 - fast;
     q.stretch += breathe * 0.0028;
     for (const k of LED) {
       s[k].t = q[k];
@@ -263,6 +296,7 @@ export class Motion {
       p0: [s.pitch.x + ha.pitch, s.roll.x + ha.roll, s.yaw.x, s.stretch.x + ha.stretch],
       p1: [s.breath.x * breathe, Math.max(0, ha.hop)],
       shiver: s.shiver.x,
+      whirl: this.angle,
       points,
       face: {
         st,

@@ -21,18 +21,13 @@ const $ = (q) => document.querySelector(q),
 let ui = null,
   ground = () => {},
   asked = null, // the step that belongs to a body on its way
-  still = null, // stops the wriggle of a creature whose next body is slow to come
   noteTimer = 0;
 const plush = createPlush($('canvas'), fromLink(location.hash) || OPENING, {
   free: () => ui.room(),
   live: () => ui.live(),
   change: () => ui && sync(),
   busy: (yes) => body.classList.toggle('busy', yes),
-  waiting(shape) {
-    ui.wait(shape);
-    still?.();
-    still = shape && !throwing ? wriggle() : null;
-  },
+  waiting: (shape) => ui.wait(shape),
   failed() {
     if (asked) history.trim(asked, plush.state);
     note('This creature did not load. Check your connection and try again.');
@@ -79,15 +74,6 @@ function note(text) {
   if (text) label(el, text);
   el.classList.toggle('on', !!text);
   if (text) noteTimer = setTimeout(() => el.classList.remove('on'), 4500);
-}
-
-// the creature wriggles from side to side until the function it gives back is called
-function wriggle() {
-  let side = Math.random() < 0.5 ? 1 : -1;
-  const go = () => plush.wriggle((side = -side)),
-    timer = setInterval(go, 330);
-  go();
-  return () => clearInterval(timer);
 }
 
 // ---- without 3D: a picture of the body, and the bodies to pick from
@@ -192,7 +178,7 @@ function foresee() {
     still: () => next === mine,
   });
 }
-// A throw is answered at once: the dice tumbles and the creature wriggles until the new body stands
+// A throw is answered at once: the dice tumbles and the creature whirls until the new body stands
 // there. Pressed again meanwhile it only shrinks back: the throw under way is not given up
 async function roll() {
   if (throwing) return plush.poke();
@@ -203,8 +189,7 @@ async function roll() {
     moods = handMoods,
     left = plush.calm ? null : { color, eyes, eyeColor },
     on = () => rolling === left,
-    mine = (throwing = {}),
-    settle = wriggle();
+    mine = (throwing = {});
   next = null; // used up: a second quick throw must not bring the same creature back
   rolling = left;
   ui.tumble(true);
@@ -213,7 +198,6 @@ async function roll() {
     here = await choose(thrown, () => plush.set(left ? { shape, material, length } : thrown));
   } finally {
     if (throwing === mine) throwing = null;
-    settle();
     if (!throwing) ui.tumble(false);
     setTimeout(foresee, 250);
   }

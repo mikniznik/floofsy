@@ -48,11 +48,13 @@ export class Hand {
     if (!creature.eyes.places) return;
     const [x, y] = this.place(e);
     creature.eyes.centre(tmp).project(view.cam);
-    motion.pointer = {
+    const to = {
       x: Math.atan(((x / view.w) * 2 - 1 - tmp.x) * view.cam.aspect * 1.1),
       y: Math.atan((1 - (y / view.h) * 2 - tmp.y) * 0.9),
       t: motion.t,
     };
+    // one look at nowhere would stay in the springs for good, and the creature would be gone
+    if (Number.isFinite(to.x + to.y)) motion.pointer = to;
   }
   press(h) {
     this.shared.uTouch.value.set(h.p.x, h.p.y, h.p.z, 0.085);

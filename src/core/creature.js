@@ -397,7 +397,7 @@ export class Creature {
   }
   // where a resting point is now; M: blend() of its weights
   posed(p, M) {
-    return poseJS(p.applyMatrix4(M), this.u.uP0.value, this.u.uP1.value);
+    return poseJS(p.applyMatrix4(M), this.u.uP0.value, this.u.uP1.value, this.u.uWhirl.value);
   }
   // one step of the skin; shade: draw the shadows again too
   step(r, shade) {

@@ -4,6 +4,7 @@ import { PATCH } from '../patches.js';
 export const POSE = /* glsl */ `
   uniform vec4 uP0; // pitch, roll, yaw, stretch
   uniform vec4 uP1; // breath, hop, and for glass: sway, bulge
+  uniform float uWhirl; // turned on the spot as a whole
   vec3 pose(vec3 p) {
     float jk = smoothstep(.02, .25, p.y);
     p.x += uP1.z*jk*sin(p.y*6.5-.6);
@@ -27,11 +28,14 @@ export const POSE = /* glsl */ `
     y = p.y-.1;
     p.xy = vec2(c*p.x+n*y, .1-n*p.x+c*y);
     p.y += uP1.y;
+    c = cos(uWhirl);
+    n = sin(uWhirl);
+    p.xz = vec2(c*p.x+n*p.z, -n*p.x+c*p.z);
     return p;
   }
 `;
 // the same in JS, for the eyes and the finger
-export function poseJS(p, a, b) {
+export function poseJS(p, a, b, whirl = 0) {
   if (b.z || b.w) {
     let j = Math.min(1, Math.max(0, (p.y - 0.02) / 0.23));
     j *= j * (3 - 2 * j);
@@ -70,6 +74,11 @@ export function poseJS(p, a, b) {
   x = p.x;
   p.x = c * x + n * y;
   p.y = 0.1 - n * x + c * y + b.y;
+  c = Math.cos(whirl);
+  n = Math.sin(whirl);
+  x = p.x;
+  p.x = c * x + n * p.z;
+  p.z = -n * x + c * p.z;
   return p;
 }
 // The key light is a disc: the further the thing that shades, the softer its edge.

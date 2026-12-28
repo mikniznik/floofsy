@@ -360,10 +360,15 @@ svg {
    does not count when it is centred on the buttons. */
 #brand svg {
   width: auto;
-  height: 36px;
-  translate: 0 4px;
+  height: 46px;
+  translate: 0 3px;
   fill: currentColor;
   stroke: none;
+}
+@media (max-width: 345px) {
+  #brand svg {
+    height: 36px;
+  }
 }
 /* the footer: under the bar of tabs on a phone, between the two bars on a wide screen */
 #foot {
@@ -430,7 +435,7 @@ svg {
 /* no room between the bars: the footer stands beside the name */
 @media (min-width: 901px) and (max-width: 1159px) {
   #foot {
-    left: 156px;
+    left: 212px;
     right: auto;
     top: 31px;
     bottom: auto;
