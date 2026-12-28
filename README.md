@@ -11,12 +11,21 @@ A maker of plush creatures that move, in the browser. Pick a shape, a material, 
 
 ![A furry yellow telephone handset with big eyes, standing by a desk lamp, and the controls of Floofsy](docs/floofsy.jpg)
 
+![Eight creatures: a fur cat, a curly dog, a knitted bunny, a corduroy bear, a balloon heart, a clay frog, a glass octopus and a clear glass chick](docs/materials.jpg)
+
 - 25 shapes, 8 materials (fur in three lengths, curls, knit, corduroy, balloon, clay, glass, clear glass), 12 colours, 6 kinds of eyes
 - A desk lamp with bulbs in six colours. It lights the creature and the room
 - The dice picks a whole creature. Undo brings the last one back, with the button or Ctrl Z
 - PNG with the background, or transparent with single hairs and a soft shadow
 - The creature is in the address of the page, so a link is a creature: `#v=1&shape=cat&material=cord&color=cobalt&eyes=wide`
-- English and Polish. No account and no server: nothing you make leaves your device
+- English and Polish. No account: nothing you make leaves your device
+
+## What you can take from here
+
+- **The whole toy**, to run, change and host under a name of your own
+- **A creature of your own**, made from numbers: [docs/bodies.md](docs/bodies.md) goes through it step by step
+- **The shaders** for fur, curls, knit, corduroy, clay and glass, in `src/core`
+- **A transparent PNG of hair and glass** from WebGL: `src/core/picture.js`
 
 ## Run it
 
@@ -37,6 +46,8 @@ npm run dev
 | `npm run format`          | formats the code                                       |
 
 `dist` is a static site for the root of a domain. Files in `assets` have a hash in their names and can be cached for good. The page works under a strict Content Security Policy, listed in `vite.config.js`: send the same headers from your host. The address of the site, used for sharing and the sitemap, is `homepage` in `package.json`.
+
+The finished site asks its own server for `/seen.txt` when a creature is ready, when a picture is saved and at the first throw of the dice. Those lines in the server's log are the visit count of floofsy.app; without a log nothing is counted. To leave it out, empty `count()` in `src/page/count.js`. If you host your own version, write your own `privacy.html` and `prywatnosc.html`: ours speak for floofsy.app.
 
 ## How it is built
 
@@ -71,6 +82,14 @@ const blob = await plush.exportPNG({ background: false });
 - A slow device gets fewer and thicker hairs by itself.
 - A body picked for the first time is a file of about 300 KB.
 
+## Taking part
+
+Bug reports and fixes are welcome. For a new body or material, open an issue first, so that nobody works in vain.
+
 ## Licence
 
-[MIT](LICENSE). Pictures you make are yours. Work by others, with its licences, is listed in [public/licenses.txt](public/licenses.txt): three.js, the Figtree typeface and a few shader functions.
+The code, the bodies and the pictures of materials are under [MIT](LICENSE). Pictures you make are yours.
+
+The name Floofsy, the logo and the icon are not part of that licence. If you publish a version of your own, give it another name and another logo. You may of course say that it is based on Floofsy.
+
+Work by others, with its licences, is listed in [public/licenses.txt](public/licenses.txt): three.js, the Figtree typeface and a few shader functions.
