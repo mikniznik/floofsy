@@ -407,10 +407,11 @@ export function createPlush(canvas, state = {}, on = {}) {
   // a body or a material that is chosen but not on the stage yet
   const coming = () =>
     want || busy || creature.id !== look.shape || worn() !== look.material || flying;
-  // everything chosen is there and the eyes are open. False: it takes too long
+  // everything chosen is there, has its front to us after the whirl, and the eyes are open. False: it takes too long
   async function settled() {
     for (let i = 0; (i < 80 || want) && coming(); i++) await pause(50);
     if (coming()) return false;
+    for (let i = 0; i < 60 && motion.whirls; i++) await pause(50);
     motion.blinkT = Math.max(motion.blinkT, 0.6);
     for (let i = 0; i < 16 && motion.closing; i++) await pause(25);
     // what the page shows meanwhile is seen before the long work starts

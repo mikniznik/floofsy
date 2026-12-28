@@ -134,6 +134,10 @@ export class Motion {
     this.angle -= turn * TAU;
     this.s.stretch.v += 0.3;
   }
+  // still far enough from its front to be seen in a picture
+  get whirls() {
+    return Math.abs(this.angle) + Math.abs(this.angleV) > 0.03;
+  }
   turning(dt) {
     this.whirlT += dt;
     if (this.whirling) {
