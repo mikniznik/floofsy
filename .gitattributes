@@ -1,0 +1,8 @@
+# The build reads shader sources by their line ends, so every system gets the same ones.
+* text=auto eol=lf
+*.bin binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.ico binary
