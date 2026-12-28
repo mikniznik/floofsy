@@ -1,0 +1,17 @@
+/* Latin, and Latin extended with the Polish letters */
+@font-face {
+  font-family: Figtree;
+  src: url('/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+0-FF, U+2000-206F;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('/node_modules/@fontsource-variable/figtree/files/figtree-latin-ext-wght-normal.woff2')
+    format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+100-2BA;
+}

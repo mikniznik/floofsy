@@ -1,0 +1,32 @@
+{
+  "name": "floofsy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Make a plush creature that moves, in the browser",
+  "homepage": "https://floofsy.app",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "body": "node tools/make-body.mjs",
+    "pictures": "node tools/make-pictures.mjs",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "rolldown": "^1.6.0",
+    "vite": "^8.4.6"
+  },
+  "optionalDependencies": {
+    "playwright-core": "^1.65.0"
+  }
+}

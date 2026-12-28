@@ -1,0 +1,455 @@
+/* One look for what is chosen, .ink and .seat: solid, fully round (seat.js). No grey surface
+   anywhere, not on hover, not on press */
+#drawer {
+  position: fixed;
+  z-index: 2;
+  left: 16px;
+  right: 16px;
+  bottom: calc(max(6px, env(safe-area-inset-bottom)) + 34px);
+  max-width: 440px;
+  margin: 0 auto;
+}
+#tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 72px;
+  touch-action: pan-x;
+  overflow: hidden;
+}
+#cast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 72px;
+  border-radius: 32px;
+  background: var(--card);
+}
+#cast,
+#tabs,
+#dice,
+#mood.alone,
+#top > button,
+#undo,
+.strip {
+  box-shadow:
+    0 1px 2px #221a170d,
+    0 8px 28px #221a171f;
+}
+#panes {
+  position: absolute;
+  inset: 0;
+}
+.pane {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.row {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+.all .row {
+  overflow: visible;
+}
+.row.snap {
+  scroll-snap-type: x proximity;
+}
+.lane button {
+  scroll-snap-align: start;
+  scroll-margin-left: var(--m);
+}
+.lane {
+  display: grid;
+  width: max-content;
+  position: relative;
+}
+.lane .seat {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.lane button {
+  width: var(--p);
+  height: var(--p);
+  display: grid;
+  place-items: center;
+  position: relative;
+  -webkit-touch-callout: none;
+}
+.lane button > i {
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  position: relative;
+}
+/* a heading over a group: TITLE in drawer.js is its height */
+.pane h3 {
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 0 20px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--ink);
+}
+.wait .shape {
+  animation: wait 1.1s ease-in-out infinite;
+}
+@keyframes wait {
+  50% {
+    scale: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait .shape {
+    animation: none;
+  }
+}
+/* a sample: a shade map of the real material laid over any colour */
+.mat {
+  position: absolute;
+  inset: 0;
+  background: var(--m) center/100% 100% no-repeat;
+  background-color: var(--k, var(--c));
+  background-blend-mode: hard-light;
+  -webkit-mask: var(--m) center/100% 100% no-repeat;
+  mask: var(--m) center/100% 100% no-repeat;
+  transition: background-color 0.35s ease;
+}
+/* flat samples */
+.dot {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--k);
+  display: grid;
+  place-items: center;
+}
+.dot.dark {
+  box-shadow: 0 0 0 1.5px var(--card);
+}
+.dot.pale {
+  box-shadow: inset 0 0 0 1px #221a1733;
+}
+.glow {
+  background: radial-gradient(circle, var(--card) 0 27%, #0000 29%), var(--k);
+}
+.iris {
+  background:
+    radial-gradient(circle at 40% 37%, var(--card) 0 9%, #0000 11%),
+    radial-gradient(circle, #120d0b 0 31%, #0000 33%), var(--k);
+}
+.face {
+  background: var(--f);
+  color: var(--ink);
+  transition: background-color 0.35s ease;
+}
+.face svg {
+  width: 70%;
+  height: auto;
+}
+.shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: none;
+  fill: var(--f);
+  transition: fill 0.35s ease;
+}
+#top > button {
+  z-index: 1;
+}
+.strip {
+  position: absolute;
+  right: 128px;
+  top: 0;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--card);
+  overflow: hidden;
+  pointer-events: auto;
+}
+/* the two kinds of picture: their strip comes out of the last button and lies over the lamp's */
+#kinds {
+  z-index: 2;
+  right: 64px;
+}
+#top > #save {
+  z-index: 3;
+}
+.strip > div {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 56px;
+}
+#lamps button {
+  width: 44px;
+  height: 44px;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  box-shadow: none;
+}
+#top .strip button:active {
+  transform: none;
+}
+#kinds > div {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+}
+#kinds button {
+  height: 48px;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+#kinds button > * {
+  transition: scale 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#kinds button:active > * {
+  scale: 0.9;
+}
+/* words in a round bar: tabs and moods. The ink twin lies exactly over them */
+.words {
+  position: relative;
+  display: flex;
+  padding: 6px;
+  border-radius: 32px;
+  background: var(--card);
+  overflow: hidden;
+}
+.words button,
+.words b {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 26px;
+}
+.words .ink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 6px;
+  background: var(--ink);
+  color: var(--card);
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+#dock {
+  touch-action: none;
+  display: flex;
+  gap: 8px;
+  position: relative;
+}
+#tabs {
+  flex: 1;
+  height: 64px;
+}
+#tabs button,
+#tabs b {
+  flex: 1 1 0;
+  font-size: 12px;
+  line-height: 14px;
+}
+#tabs svg {
+  width: 24px;
+  height: 24px;
+}
+#dice,
+#undo {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 32px;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+}
+#undo svg,
+#dice svg {
+  width: 28px;
+  height: 28px;
+}
+#drawer:not(.wide) #undo {
+  align-self: center;
+  height: 48px;
+}
+#drawer:not(.wide) #undo svg {
+  width: 24px;
+  height: 24px;
+}
+#mood {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  background: none;
+}
+#mood.alone {
+  background: var(--card);
+}
+#mood button,
+#mood b {
+  font-size: 14px;
+  padding: 1px 4px 0;
+}
+#mood.alone {
+  position: fixed;
+  left: 16px;
+  right: auto;
+  bottom: 16px;
+  width: 440px;
+  height: 64px;
+  border-radius: 32px;
+}
+#grab {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  width: 96px;
+  height: 44px;
+  margin-left: -48px;
+  touch-action: none;
+}
+#grab i {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 26px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0.42;
+}
+.lane button:active,
+.words button:active {
+  transform: none;
+}
+#dice:active,
+#undo:active,
+#top button:active {
+  transform: scale(0.92);
+}
+.words button,
+.words b {
+  transition: scale 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.words .press {
+  scale: 0.9;
+  transition: scale 0.09s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.drop {
+  position: fixed;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#lampBtn .ink .f {
+  fill-opacity: calc(0.12 + 0.88 * var(--heat, 1));
+}
+#drawer button:focus-visible,
+#mood button:focus-visible,
+#top button:focus-visible {
+  outline: 3px solid #2f6bff;
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+#dice:focus-visible,
+#undo:focus-visible,
+#top button:focus-visible {
+  outline-offset: 2px !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lane button > i {
+    transition: scale 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .lane button:hover > i {
+    scale: 1.07;
+  }
+  .words button:hover svg {
+    transform: translateY(-1.5px);
+  }
+  #dice svg,
+  #undo svg,
+  #top svg {
+    transition: scale 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  #dice:hover svg,
+  #undo:hover svg,
+  #top button:hover svg {
+    scale: 1.1;
+  }
+}
+@media (max-width: 389px) {
+  #mood button,
+  #mood b {
+    font-size: 13px;
+    padding: 1px 2px 0;
+  }
+  #tabs button,
+  #tabs b {
+    font-size: 11.5px;
+  }
+}
+/* no room for the words beside the button that takes back: the icons stay, the names are read out */
+@media (max-width: 350px) {
+  .back #tabs [data-v] span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+#drawer.land {
+  bottom: 16px;
+  left: auto;
+  right: 16px;
+  width: 360px;
+}
+#drawer.wide {
+  left: auto;
+  right: 16px;
+  bottom: 16px;
+  width: 402px;
+  max-width: none;
+}
+/* without 3D the tabs are gone, so the card of shapes comes down to the edge */
+.nogl #drawer :is(#tray, #cast) {
+  bottom: 0;
+}
+.nogl #dock,
+.nogl #mood,
+.nogl #grab {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mat,
+  #drawer * {
+    transition: none !important;
+  }
+}
