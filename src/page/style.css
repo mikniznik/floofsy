@@ -419,13 +419,18 @@ svg {
     opacity 0.16s,
     visibility 0s 0.16s;
 }
+@media (max-width: 359px) {
+  #foot > * {
+    padding: 0 7px;
+  }
+}
 @media (max-width: 900px) and (max-height: 499px) and (orientation: landscape) {
   #foot {
     left: 6px;
     right: auto;
   }
 }
-@media (min-width: 1160px) {
+@media (min-width: 1230px) {
   #foot {
     left: 456px;
     right: 418px;
@@ -433,7 +438,7 @@ svg {
   }
 }
 /* no room between the bars: the footer stands beside the name */
-@media (min-width: 901px) and (max-width: 1159px) {
+@media (min-width: 901px) and (max-width: 1229px) {
   #foot {
     left: 212px;
     right: auto;
